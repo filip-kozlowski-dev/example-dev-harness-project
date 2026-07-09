@@ -5,10 +5,34 @@ declare(strict_types=1);
 namespace App\Tests\Presentation\Api\Controller\User;
 
 use App\Domain\User\Entity\User;
+use App\Domain\User\Repository\UserRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Uid\Uuid;
+
+final class ThrowingUserRepository implements UserRepositoryInterface
+{
+    public function save(User $user): void
+    {
+    }
+
+    public function findById(Uuid $id): ?User
+    {
+        return null;
+    }
+
+    public function findByEmail(string $email): ?User
+    {
+        return null;
+    }
+
+    /** @return User[] */
+    public function findAll(): array
+    {
+        throw new \RuntimeException('DB unavailable');
+    }
+}
 
 final class UserListActionTest extends WebTestCase
 {
@@ -77,6 +101,16 @@ final class UserListActionTest extends WebTestCase
         self::assertCount(2, $body['data']);
         self::assertSame($second->getId()->toRfc4122(), $body['data'][0]['id']);
         self::assertSame($first->getId()->toRfc4122(), $body['data'][1]['id']);
+    }
+
+    public function testReturns500WhenRepositoryThrows(): void
+    {
+        $client = static::createClient(['environment' => 'test']);
+        static::getContainer()->set(UserRepositoryInterface::class, new ThrowingUserRepository());
+
+        $client->request('GET', '/api/v1/users');
+
+        self::assertResponseStatusCodeSame(Response::HTTP_INTERNAL_SERVER_ERROR);
     }
 
     private function makeUser(string $firstName, string $lastName, string $email): User
