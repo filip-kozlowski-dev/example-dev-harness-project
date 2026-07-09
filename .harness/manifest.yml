@@ -1,0 +1,32 @@
+# .harness/manifest.yml
+# PL: "package.json" dla skilli — pinuje wersję harnessu i listę skilli. Commitowane.
+# EN: The "package.json" for skills — pins the harness version and skill list. Committed.
+
+# PL: Źródło harnessu (repo devharness-ai) i wersja instalowana przez 'harness install'.
+# EN: Harness source (the devharness-ai repo) and the version installed by 'harness install'.
+harness:
+  source: "/Users/filip/Projects/devharness-ai"
+  version: "main"
+
+# PL: Skille do zainstalowania. core = zawsze; stack = per stack; project = własne skille projektu.
+# EN: Skills to install. core = always; stack = per stack; project = the project's own skills.
+skills:
+  core:
+    - backend-workflow
+    - qa-loop-self-repair
+    - ai-code-review
+    - prompt-injection-defense
+    - architecture-patterns
+    - qa-test-case-generator
+  stack:
+    - "php-symfony-conventions"
+  project: []
+
+# PL: Skille "wyjęte" przez 'harness eject' — nie aktualizują się przy bumpie wersji.
+# EN: Skills "ejected" via 'harness eject' — they no longer update on a version bump.
+ejected: []
+
+# PL: Wypełnia 'harness install' — nie edytuj ręcznie.
+# EN: Filled by 'harness install' — do not edit by hand.
+installed_version: null
+installed_at: null

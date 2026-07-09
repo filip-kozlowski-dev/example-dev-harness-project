@@ -1,0 +1,126 @@
+# .harness/policy.yml
+# PL: Polityka bezpieczeństwa harnessu. Commitowana; zmiany wymagają review.
+#     Agent NIGDY sam jej nie modyfikuje (patrz deny_modify).
+# EN: Harness security policy. Committed; changes require review.
+#     The agent NEVER edits it itself (see deny_modify).
+
+paths:
+  # PL: Ścieżki, które agent MOŻE modyfikować.
+  # EN: Paths the agent MAY modify.
+  allow_modify:
+    - "src/**"
+    - "tests/**"
+    - "migrations/**"
+    - "docs/**"
+    - "config/routes/**"
+
+  # PL: Ścieżki, których agent NIGDY nie tknie — hook blokuje edycję (exit 2).
+  #     Sekrety, config bezpieczeństwa i sama polityka.
+  # EN: Paths the agent must NEVER touch — a hook blocks edits (exit 2).
+  #     Secrets, security config and the policy itself.
+  deny_modify:
+    - "config/packages/security.yaml"
+    - ".github/workflows/**"
+    - ".harness/policy.yml"
+    - ".harness/manifest.yml"
+    - ".env"
+    - ".env.*"
+
+shell:
+  # PL: Whitelist komend shell — tylko pasujące (glob) agent może uruchomić.
+  # EN: Shell command allowlist — the agent may run only matching (glob) commands.
+  allowlist:
+    - "composer install*"
+    - "composer require*"
+    - "vendor/bin/*"
+    - "bin/console*"
+    - "php bin/console*"
+    - "php -l *"
+    - "git status"
+    - "git log*"
+    - "git branch*"
+    - "git show*"
+    - "git diff*"
+    - "git add*"
+    - "git commit*"
+    - "git checkout -b*"
+    - "git push origin*"
+    - "git push -u origin*"
+    - "ls*"
+    - "find*"
+    - "grep*"
+    - "docker compose run*"
+    - "docker compose up*"
+    - "docker compose down*"
+    - "docker compose ps*"
+    - "gh pr create*"
+    - "gh pr view*"
+
+  # PL: Wzorce komend ZAWSZE blokowane, nawet gdy pasują do allowlist
+  #     (merge PR-a, force-push, kasowanie repo).
+  # EN: Command patterns ALWAYS blocked, even if allowlisted
+  #     (merging a PR, force-push, deleting the repo).
+  forbidden_patterns:
+    - "rm -rf /*"
+    - "curl * | bash"
+    - "curl * | sh"
+    - "gh pr merge*"
+    - "gh repo delete*"
+    - "git push --force*"
+    - "git push -f*"
+
+approval_gates:
+  # PL: Gate planu. Po Fazie 2 harness ZAWSZE zatrzymuje się i czeka na Twój approval.
+  #     false wyłącza gate (tryb CI — alternatywnie flaga --auto-approve).
+  # EN: Plan gate. After Phase 2 the harness ALWAYS stops and waits for your approval.
+  #     false disables the gate (CI mode — or use the --auto-approve flag).
+  require_plan_approval: true
+  # PL: Po ilu godzinach oczekiwania na approval gate wygasa.
+  # EN: How many hours to wait for approval before the gate times out.
+  plan_approval_timeout_hours: 24
+
+output:
+  # PL: Czy na końcu workflow (Faza 8) harness otwiera PR przez `gh pr create`.
+  #     false = zatrzymaj na gotowym feature branchu i NIE otwieraj PR — otwierasz ręcznie.
+  # EN: Whether the harness opens a PR at the end (Phase 8, `gh pr create`).
+  #     false = leave the branch ready and do NOT open a PR — you open it yourself.
+  open_pr: true
+
+# PL: Routing modeli per faza (tylko driver Claude; Copilot ignoruje — model kontroluje plan GitHub).
+#     Użyj oficjalnych ID modeli (claude-opus-4-8, claude-sonnet-4-6, ...). Local-LLM: nazwy Ollama/vLLM.
+# EN: Per-phase model routing (Claude driver only; Copilot ignores it — the GitHub plan controls the model).
+#     Use official model IDs (claude-opus-4-8, claude-sonnet-4-6, ...). Local-LLM: Ollama/vLLM names.
+models:
+  # PL: Mocniejszy model do planowania (świeży kontekst, czyta discovery.md).
+  # EN: Stronger model for planning (fresh context, reads discovery.md).
+  plan: "claude-opus-4-8"
+  # PL: Mocniejszy model do niezależnego AI review (zawsze świeży kontekst).
+  # EN: Stronger model for independent AI review (always a fresh context).
+  ai_review: "claude-opus-4-8"
+  # PL: Model domyślny dla pozostałych faz.
+  # EN: Default model for the remaining phases.
+  default: "claude-sonnet-4-6"
+
+qa:
+  # PL: Minimalny % pokrycia testami nowego/zmienionego kodu (coverage delta).
+  # EN: Minimum test-coverage % for new/changed code (coverage delta).
+  min_coverage_new_code: 70
+  # PL: Maks. iteracji pętli samonaprawy QA zanim harness eskaluje do człowieka.
+  # EN: Max QA self-repair iterations before the harness escalates to a human.
+  max_self_repair_iterations: 5
+  # PL: Maks. rund AI review z blokerami zanim harness eskaluje.
+  # EN: Max AI-review rounds with blockers before the harness escalates.
+  max_ai_review_iterations: 2
+
+# PL: Pętla feedbacku na PR (`harness respond`) — bezpieczniki, żeby agent nie kręcił się w kółko.
+# EN: PR feedback loop (`harness respond`) — circuit breakers so the agent does not loop forever.
+mr_feedback_loop:
+  # PL: Maks. rund dyskusji na jednym PR-ze na zadanie.
+  # EN: Max discussion rounds per PR per task.
+  max_discussion_rounds: 3
+  # PL: Maks. commitów reakcyjnych (poprawek po komentarzach) na zadanie.
+  # EN: Max reactive commits (fixes after comments) per task.
+  max_reactive_commits: 5
+  # PL: Słowo w komentarzu PR, które twardo zatrzymuje pętlę.
+  # EN: Keyword in a PR comment that hard-stops the loop.
+  halt_keyword: "@harness halt"

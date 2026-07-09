@@ -1,0 +1,20 @@
+# .harness/agents.yml
+# PL: Którzy agenci AI są aktywni w tym projekcie i jakich modeli używają. Commitowane.
+# EN: Which AI agents are active in this project and which models they use. Committed.
+
+# PL: Aktywni agenci (claude / copilot). Wybór per zadanie flagą --agent.
+# EN: Active agents (claude / copilot). Pick per task with the --agent flag.
+active:
+  - claude
+
+# PL: Domyślny model per agent. Może być nadpisany w policy.yml (models) lub flagą.
+# EN: Default model per agent. Can be overridden in policy.yml (models) or by a flag.
+defaults:
+  claude:
+    model: "claude-sonnet-4-6"
+  copilot:
+    model: null
+
+# PL: Provider gita do operacji PR/MR. auto = wykryj z URL-a remote'a | github | gitlab
+# EN: Git provider for PR/MR operations. auto = detect from the remote URL | github | gitlab
+git_provider: github
