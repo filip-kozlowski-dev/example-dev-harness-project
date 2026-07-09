@@ -36,4 +36,11 @@ final readonly class UserRepository implements UserRepositoryInterface
     {
         return $this->repository->findOneBy(['email' => $email]);
     }
+
+    /** @return User[] */
+    #[\Override]
+    public function findAll(): array
+    {
+        return $this->repository->findBy([], ['createdAt' => 'DESC']);
+    }
 }
