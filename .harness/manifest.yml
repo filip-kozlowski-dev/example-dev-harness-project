@@ -28,5 +28,5 @@ ejected: []
 
 # PL: Wypełnia 'harness install' — nie edytuj ręcznie.
 # EN: Filled by 'harness install' — do not edit by hand.
-installed_version: null
-installed_at: null
+installed_version: "main"
+installed_at: "2026-07-09T22:15:32.056Z"
