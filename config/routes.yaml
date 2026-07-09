@@ -1,0 +1,10 @@
+controllers:
+    resource:
+        path: ../src/Presentation/
+        namespace: App\Presentation
+    type: attribute
+
+when@dev:
+    _errors:
+        resource: '@FrameworkBundle/Resources/config/routing/errors.php'
+        prefix: /_error

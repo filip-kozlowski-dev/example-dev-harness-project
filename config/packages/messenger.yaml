@@ -1,0 +1,8 @@
+framework:
+    messenger:
+        buses:
+            command.bus:
+                middleware:
+                    - doctrine_transaction
+        transports:
+            sync: 'sync://'
