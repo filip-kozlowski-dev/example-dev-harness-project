@@ -26,4 +26,10 @@ final readonly class UserFinder
 
         return UserDto::fromEntity($user);
     }
+
+    /** @return UserDto[] */
+    public function getAll(): array
+    {
+        return array_map(UserDto::fromEntity(...), $this->userRepository->findAll());
+    }
 }
