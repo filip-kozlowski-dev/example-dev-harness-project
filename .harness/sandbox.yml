@@ -1,0 +1,29 @@
+# .harness/sandbox.yml
+# PL: Strategia sandboxa Docker, w którym agent uruchamia testy/buildy. Commitowane.
+# EN: Docker sandbox strategy in which the agent runs tests/builds. Committed.
+sandbox:
+  # PL: Strategia: project-compose (docker-compose projektu) | project-dockerfile | project-devcontainer | harness-managed (fallback).
+  # EN: Strategy: project-compose (project's docker-compose) | project-dockerfile | project-devcontainer | harness-managed (fallback).
+  strategy: project-compose
+
+  # PL: Ustawienia dla strategii project-compose: plik compose, nazwa serwisu, opcjonalny profile.
+  # EN: Settings for the project-compose strategy: compose file, service name, optional profile.
+  project-compose:
+    file: docker-compose.yaml
+    service: php
+    profile: null
+
+  # PL: Pakiety doinstalowane w kontenerze agenta na wierzch obrazu projektu.
+  # EN: Packages installed into the agent's container on top of the project image.
+  overlay:
+    install_packages:
+      - gh
+      - jq
+
+  # PL: Restrykcje sandboxa — tylko te zmienne środowiskowe są przepuszczane do kontenera.
+  # EN: Sandbox restrictions — only these environment variables are passed into the container.
+  restrictions:
+    env_allowlist:
+      - GH_TOKEN
+      - ANTHROPIC_API_KEY
+      - HARNESS_TASK_ID

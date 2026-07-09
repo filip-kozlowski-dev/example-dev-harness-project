@@ -21,3 +21,14 @@
 
 .idea/
 .env
+
+# devharness-ai
+.harness/vendor/
+.harness/effective/
+.harness/audit/
+.harness/state/
+.harness/plans/
+.claude/skills/
+CLAUDE.md
+.github/copilot-instructions.md
+.github/hooks/harness.json

@@ -1,0 +1,38 @@
+# .harness/stack.yml
+# PL: Definicja stacka i komendy QA. Commitowane. Wizard uzupełnia komendy z auto-detekcji.
+# EN: Stack definition and QA commands. Committed. The wizard fills commands from auto-detection.
+stack: php-symfony
+language: php
+package_manager: composer
+
+# PL: Komendy QA — sprawdzane w Pre-flight i uruchamiane w Fazie 4 (lint → static → test → coverage).
+# EN: QA commands — verified in Pre-flight and run in Phase 4 (lint → static → test → coverage).
+commands:
+  # PL: Składnia i styl kodu. | EN: Syntax and code style.
+  lint:
+    syntax: "find src tests -name '*.php' -exec php -l {} +"
+    style:  "sh -c 'files=$(git diff --name-only $(git merge-base HEAD main) HEAD | grep "\.php$" | tr "\n" " "); [ -z "$files" ] && echo "cs-fixer: no PHP files changed" || vendor/bin/php-cs-fixer fix --dry-run --diff $files'"
+  # PL: Analiza statyczna — wykryte narzędzia (psalm/phpstan/deptrac). | EN: Static analysis — detected tools (psalm/phpstan/deptrac).
+  static:
+    phpstan: "vendor/bin/phpstan analyse --memory-limit=1G"
+  # PL: Testy w pętli QA (jeden testsuite). | EN: Tests in the QA loop (single suite).
+  test:
+    suite: "vendor/bin/phpunit -c phpunit.dist.xml"
+  # PL: Pomiar pokrycia (coverage delta na zmienionych plikach). | EN: Coverage measurement (delta on changed files).
+  coverage: "vendor/bin/phpunit -c phpunit.dist.xml --coverage-clover=coverage.xml"
+
+# PL: Doctrine — komendy migracji bazy danych (generowanie i uruchamianie).
+# EN: Doctrine — database migration commands (generate & run).
+doctrine:
+  migrations_dir: "migrations"
+  generate_cmd:   "bin/console doctrine:migrations:generate"
+  run_cmd:        "bin/console doctrine:migrations:migrate --no-interaction"
+
+# PL: Artefakty — ścieżka i komenda generująca spec OpenAPI (Faza 5 Dokumentacja).
+# EN: Artifacts — OpenAPI spec path and generator command (Phase 5 Documentation).
+artifacts:
+  openapi_path: "docs/openapi.yaml"
+  generate_openapi: "bin/console nelmio:apidoc:dump --format=yaml"
+# PL: Skill z konwencjami stacka, ładowany automatycznie gdy agent pisze kod.
+# EN: Stack-conventions skill, auto-loaded when the agent writes code.
+stack_skill: php-symfony-conventions

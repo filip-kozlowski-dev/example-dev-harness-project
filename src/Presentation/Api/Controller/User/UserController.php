@@ -31,6 +31,46 @@ final class UserController extends AbstractController
     ) {
     }
 
+    #[OA\Get(
+        path: '/api/v1/users',
+        operationId: 'listUsers',
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'List of users.',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(ref: new Model(type: UserItemOutput::class))
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(response: 500, description: 'Server error.'),
+        ]
+    )]
+    #[Route('', name: 'app_api_v1_users_list', methods: ['GET'])]
+    public function listAction(): JsonResponse
+    {
+        try {
+            $users = $this->userFinder->getAll();
+        } catch (\Throwable $exception) {
+            $this->logger->error('Users list not fetched.', [
+                'exception' => $exception::class,
+                'message' => $exception->getMessage(),
+            ]);
+
+            return $this->apiResponseFactory->fromException($exception);
+        }
+
+        return $this->apiResponseFactory->success(
+            statusCode: Response::HTTP_OK,
+            data: array_map(UserItemOutput::fromDto(...), $users),
+        );
+    }
+
     #[OA\Post(
         path: '/api/v1/users',
         operationId: 'createUser',
